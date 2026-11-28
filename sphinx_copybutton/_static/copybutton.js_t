@@ -2,42 +2,49 @@
 const messages = {
   'en': {
     'copy': 'Copy',
+    'copy_input': 'Copy input only',
     'copy_to_clipboard': 'Copy to clipboard',
     'copy_success': 'Copied!',
     'copy_failure': 'Failed to copy',
   },
   'es' : {
     'copy': 'Copiar',
+    'copy_input': 'Copiar solo la entrada',
     'copy_to_clipboard': 'Copiar al portapapeles',
     'copy_success': '¡Copiado!',
     'copy_failure': 'Error al copiar',
   },
   'de' : {
     'copy': 'Kopieren',
+    'copy_input': 'Nur Eingabe kopieren',
     'copy_to_clipboard': 'In die Zwischenablage kopieren',
     'copy_success': 'Kopiert!',
     'copy_failure': 'Fehler beim Kopieren',
   },
   'fr' : {
     'copy': 'Copier',
+    'copy_input': 'Copier uniquement les entrées',
     'copy_to_clipboard': 'Copier dans le presse-papier',
     'copy_success': 'Copié !',
     'copy_failure': 'Échec de la copie',
   },
   'ru': {
     'copy': 'Скопировать',
+    'copy_input': 'Скопировать только ввод',
     'copy_to_clipboard': 'Скопировать в буфер',
     'copy_success': 'Скопировано!',
     'copy_failure': 'Не удалось скопировать',
   },
   'zh-CN': {
     'copy': '复制',
+    'copy_input': '仅复制输入',
     'copy_to_clipboard': '复制到剪贴板',
     'copy_success': '复制成功!',
     'copy_failure': '复制失败',
   },
   'it' : {
     'copy': 'Copiare',
+    'copy_input': 'Copia solo input',
     'copy_to_clipboard': 'Copiato negli appunti',
     'copy_success': 'Copiato!',
     'copy_failure': 'Errore durante la copia',
@@ -133,13 +140,22 @@ const addCopyButtonToCodeCells = () => {
 
   // Add copybuttons to all of our code cells
   const COPYBUTTON_SELECTOR = '{{ copybutton_selector }}';
+  const prompt = {{ "{!r}".format(copybutton_prompt_text) }};
+  const isRegexp = {{ copybutton_prompt_is_regexp | lower }};
+  const onlyCopyPromptLines = {{ copybutton_only_copy_prompt_lines | lower }};
+  const removePrompts = {{ copybutton_remove_prompts | lower }};
+  const exclude = '{{ copybutton_exclude }}';
   const codeCells = document.querySelectorAll(COPYBUTTON_SELECTOR)
   codeCells.forEach((codeCell, index) => {
     const id = codeCellId(index)
     codeCell.setAttribute('id', id)
 
+    const inputOnly = copiesPromptInputOnly(
+      filterText(codeCell, exclude), prompt, isRegexp, onlyCopyPromptLines, removePrompts
+    )
+    const label = messages[locale][inputOnly ? 'copy_input' : 'copy']
     const clipboardButton = id =>
-    `<button class="copybtn o-tooltip--left" data-tooltip="${messages[locale]['copy']}" data-clipboard-target="#${id}">
+    `<button class="copybtn o-tooltip--left" data-tooltip="${label}" aria-label="${label}" data-clipboard-target="#${id}">
       ${iconCopy}
     </button>`
     codeCell.insertAdjacentHTML('afterend', clipboardButton(id))
@@ -151,10 +167,8 @@ var copyTargetText = (trigger) => {
   var target = document.querySelector(trigger.attributes['data-clipboard-target'].value);
 
   // get filtered text
-  let exclude = '{{ copybutton_exclude }}';
-
   let text = filterText(target, exclude);
-  return formatCopyText(text, {{ "{!r}".format(copybutton_prompt_text) }}, {{ copybutton_prompt_is_regexp | lower }}, {{ copybutton_only_copy_prompt_lines | lower }}, {{ copybutton_remove_prompts | lower }}, {{ copybutton_copy_empty_lines | lower }}, {{ "{!r}".format(copybutton_line_continuation_character) }}, {{ "{!r}".format(copybutton_here_doc_delimiter) }})
+  return formatCopyText(text, prompt, isRegexp, onlyCopyPromptLines, removePrompts, {{ copybutton_copy_empty_lines | lower }}, {{ "{!r}".format(copybutton_line_continuation_character) }}, {{ "{!r}".format(copybutton_here_doc_delimiter) }})
 }
 
   // Initialize with a callback so we can modify the text before copy
@@ -163,12 +177,12 @@ var copyTargetText = (trigger) => {
   // Update UI with error/success messages
   clipboard.on('success', event => {
     clearSelection()
-    temporarilyChangeTooltip(event.trigger, messages[locale]['copy'], messages[locale]['copy_success'])
+    temporarilyChangeTooltip(event.trigger, event.trigger.getAttribute('aria-label'), messages[locale]['copy_success'])
     temporarilyChangeIcon(event.trigger)
   })
 
   clipboard.on('error', event => {
-    temporarilyChangeTooltip(event.trigger, messages[locale]['copy'], messages[locale]['copy_failure'])
+    temporarilyChangeTooltip(event.trigger, event.trigger.getAttribute('aria-label'), messages[locale]['copy_failure'])
   })
 }
 

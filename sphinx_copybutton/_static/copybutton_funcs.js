@@ -2,6 +2,18 @@ function escapeRegExp(string) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole matched string
 }
 
+function promptRegExp(prompt, isRegexp) {
+    return new RegExp('^(' + (isRegexp ? prompt : escapeRegExp(prompt)) + ')(.*)')
+}
+
+export function copiesPromptInputOnly(text, prompt, isRegexp, onlyCopyPromptLines, removePrompts) {
+    if (!prompt || !onlyCopyPromptLines || !removePrompts) {
+        return false
+    }
+    const regexp = promptRegExp(prompt, isRegexp)
+    return text.split('\n').some(line => regexp.test(line))
+}
+
 /**
  * Removes excluded text from a Node.
  *
@@ -29,11 +41,7 @@ export function formatCopyText(textContent, copybuttonPromptText, isRegexp = fal
     var useHereDoc = !!hereDocDelim
 
     // create regexp to capture prompt and remaining line
-    if (isRegexp) {
-        regexp = new RegExp('^(' + copybuttonPromptText + ')(.*)')
-    } else {
-        regexp = new RegExp('^(' + escapeRegExp(copybuttonPromptText) + ')(.*)')
-    }
+    regexp = promptRegExp(copybuttonPromptText, isRegexp)
 
     const outputLines = [];
     var promptFound = false;

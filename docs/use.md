@@ -58,6 +58,10 @@ addition, *only* the lines that contain prompts will be copied if any are
 discovered. If no lines with prompts are found, then the full contents of
 the cell will be copied.
 
+When prompts are found and both prompt stripping and prompt-line selection are
+enabled, the copy button is labeled "Copy input only". Other blocks keep the
+generic "Copy" label.
+
 For example, to exclude traditional Python prompts from your copied code,
 use the following configuration:
 
