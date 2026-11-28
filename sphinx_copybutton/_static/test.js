@@ -1,5 +1,70 @@
 import test from 'ava';
-import { formatCopyText, filterText } from "./copybutton_funcs";
+import fs from 'fs';
+import vm from 'vm';
+import { copiesPromptInputOnly, formatCopyText, filterText } from "./copybutton_funcs.js";
+
+test('input-only labeling follows prompt matching and copy settings', t => {
+	const text = 'In [1]: print(1)\n1\nIn [2]: print(2)\n2'
+	const prompt = 'In \\[\\d+\\]: '
+	t.true(copiesPromptInputOnly(text, prompt, true, true, true))
+	t.true(copiesPromptInputOnly('>>> print(1)\n1', '>>> ', false, true, true))
+	t.false(copiesPromptInputOnly('print(1)\n1', prompt, true, true, true))
+	t.false(copiesPromptInputOnly(text, '', false, true, true))
+	t.false(copiesPromptInputOnly(text, prompt, true, false, true))
+	t.false(copiesPromptInputOnly(text, prompt, true, true, false))
+})
+
+test('button labels reflect copy behavior and survive success and failure', t => {
+	const template = fs.readFileSync('sphinx_copybutton/_static/copybutton.js_t', 'utf8')
+	const funcs = fs.readFileSync('sphinx_copybutton/_static/copybutton_funcs.js', 'utf8')
+		.replace(/export function/g, 'function')
+	const values = {
+		copybutton_image_svg: '',
+		copybutton_selector: 'pre',
+		'\"{!r}\".format(copybutton_prompt_text)': JSON.stringify('>>> '),
+		copybutton_prompt_is_regexp: 'false',
+		copybutton_only_copy_prompt_lines: 'true',
+		copybutton_remove_prompts: 'true',
+		copybutton_exclude: '.linenos',
+		copybutton_format_func: funcs,
+		copybutton_copy_empty_lines: 'true',
+		'\"{!r}\".format(copybutton_line_continuation_character)': '""',
+		'\"{!r}\".format(copybutton_here_doc_delimiter)': '""',
+	}
+	const script = template.replace(/\{\{\s*(.*?)\s*\}\}/g, (match, expression) => {
+		const key = expression.replace(/\s*\|\s*lower$/, '')
+		if (!(key in values)) throw new Error(`Unknown template expression: ${expression}`)
+		return values[key]
+	})
+	const doc = document.implementation.createHTMLDocument()
+	Object.defineProperty(doc, 'readyState', {value: 'complete'})
+	Object.defineProperty(window.HTMLElement.prototype, 'innerText', {
+		configurable: true,
+		get() { return this.textContent },
+	})
+	doc.body.innerHTML = '<pre>&gt;&gt;&gt; print(1)\n1</pre><pre>print(2)</pre>'
+	const callbacks = {}
+	let copyText
+	class Clipboard {
+		constructor(selector, options) { copyText = options.text }
+		on(event, callback) { callbacks[event] = callback }
+	}
+	const win = {ClipboardJS: Clipboard, getSelection: () => ({removeAllRanges() {}})}
+	vm.runInNewContext(script, {
+		document: doc, window: win, ClipboardJS: Clipboard,
+		DOCUMENTATION_OPTIONS: {URL_ROOT: ''}, setTimeout: callback => callback(),
+	})
+	const [input, plain] = doc.querySelectorAll('button.copybtn')
+	t.is(input.getAttribute('aria-label'), 'Copy input only')
+	t.is(input.getAttribute('data-tooltip'), 'Copy input only')
+	t.is(copyText(input), 'print(1)')
+	t.is(plain.getAttribute('aria-label'), 'Copy')
+	t.is(copyText(plain), 'print(2)')
+	callbacks.success({trigger: input})
+	t.is(input.getAttribute('data-tooltip'), 'Copy input only')
+	callbacks.error({trigger: input})
+	t.is(input.getAttribute('data-tooltip'), 'Copy input only')
+})
 
 const parameters = [
 	{
