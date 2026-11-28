@@ -1,5 +1,5 @@
 import test from 'ava';
-import { formatCopyText, filterText } from "./copybutton_funcs";
+import { formatCopyText, filterText } from "./copybutton_funcs.js";
 
 const parameters = [
 	{

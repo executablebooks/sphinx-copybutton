@@ -1,13 +1,13 @@
 {
   "name": "sphinx-copybutton",
   "description": "test requirements for sphinx-copybutton",
+  "type": "module",
   "engines": {
-    "node": ">=0.12"
+    "node": ">=22"
   },
   "devDependencies": {
-    "ava": "^3.7.1",
-    "browser-env": "^3.3.0",
-    "esm": "^3.2.25"
+    "ava": "^6.4.1",
+    "browser-env": "^3.3.0"
   },
   "scripts": {
     "test": "ava -v"
@@ -17,8 +17,7 @@
       "sphinx_copybutton/_static/test.js"
     ],
     "require": [
-      "esm",
-      "./sphinx_copybutton/_static/setup-browser-env.js"
+      "./sphinx_copybutton/_static/setup-browser-env.cjs"
     ]
   },
   "dependencies": {
