@@ -163,6 +163,8 @@ var copyTargetText = (trigger) => {
   // Update UI with error/success messages
   clipboard.on('success', event => {
     clearSelection()
+    // ClipboardJS moves focus away from the button when copying
+    event.trigger.focus({ preventScroll: true })
     temporarilyChangeTooltip(event.trigger, messages[locale]['copy'], messages[locale]['copy_success'])
     temporarilyChangeIcon(event.trigger)
   })
