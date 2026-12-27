@@ -1,5 +1,21 @@
 import test from 'ava';
-import { formatCopyText, filterText } from "./copybutton_funcs";
+import { ensureCodeCellId, formatCopyText, filterText } from "./copybutton_funcs";
+
+test('preserve an existing code block anchor', t => {
+	const cell = htmlToElement('<pre id="example:1">code</pre>');
+	t.is(ensureCodeCellId(cell, 0), 'example:1');
+	t.is(cell.id, 'example:1');
+});
+
+test('generate unique IDs without taking an existing anchor', t => {
+	const doc = document.implementation.createHTMLDocument();
+	doc.body.innerHTML = '<pre></pre><pre id="codecell0"></pre><pre></pre>';
+	const [first, named, last] = doc.querySelectorAll('pre');
+	t.is(doc.getElementById(ensureCodeCellId(first, 0)), first);
+	t.is(doc.getElementById('codecell0'), named);
+	t.is(ensureCodeCellId(last, 2), 'codecell2');
+	t.is(last.id, 'codecell2');
+});
 
 const parameters = [
 	{

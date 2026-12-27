@@ -2,6 +2,20 @@ function escapeRegExp(string) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole matched string
 }
 
+// Keep existing anchors, including IDs on code blocks later in the page.
+export function ensureCodeCellId(codeCell, index) {
+    if (codeCell.id) return codeCell.id;
+
+    const base = `codecell${index}`;
+    let id = base;
+    let suffix = 1;
+    while (codeCell.ownerDocument.getElementById(id)) {
+        id = `${base}-${suffix++}`;
+    }
+    codeCell.id = id;
+    return id;
+}
+
 /**
  * Removes excluded text from a Node.
  *
