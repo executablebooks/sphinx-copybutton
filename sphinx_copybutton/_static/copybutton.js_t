@@ -91,8 +91,6 @@ const runWhenDOMLoaded = cb => {
   }
 }
 
-const codeCellId = index => `codecell${index}`
-
 // Clears selected text since ClipboardJS will select the text when copying
 const clearSelection = () => {
   if (window.getSelection) {
@@ -135,14 +133,13 @@ const addCopyButtonToCodeCells = () => {
   const COPYBUTTON_SELECTOR = '{{ copybutton_selector }}';
   const codeCells = document.querySelectorAll(COPYBUTTON_SELECTOR)
   codeCells.forEach((codeCell, index) => {
-    const id = codeCellId(index)
-    codeCell.setAttribute('id', id)
-
-    const clipboardButton = id =>
-    `<button class="copybtn o-tooltip--left" data-tooltip="${messages[locale]['copy']}" data-clipboard-target="#${id}">
-      ${iconCopy}
-    </button>`
-    codeCell.insertAdjacentHTML('afterend', clipboardButton(id))
+    const id = ensureCodeCellId(codeCell, index)
+    const button = document.createElement('button')
+    button.className = 'copybtn o-tooltip--left'
+    button.setAttribute('data-tooltip', messages[locale]['copy'])
+    button.setAttribute('data-clipboard-target', `#${CSS.escape(id)}`)
+    button.innerHTML = iconCopy
+    codeCell.insertAdjacentElement('afterend', button)
   })
 
 {{ copybutton_format_func }}
