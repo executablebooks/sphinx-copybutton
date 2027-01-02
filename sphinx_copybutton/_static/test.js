@@ -211,6 +211,28 @@ In [3]: jupyter`,
 		expected: '\n[1]: first\n...: continuation\n[2]: second\nIn [3]: jupyter',
 	},
 	{
+		description: 'regexp prompt containing a capture group',
+		text: 'In [12]: print(1)\n1',
+		prompt: 'In \\[([0-9]+)\\]: ',
+		isRegexp: true,
+		expected: 'print(1)'
+	},
+	{
+		description: 'regexp prompt containing nested capture groups and alternatives',
+		text: '>>> first\n... second\noutput',
+		prompt: '((>>> )|\\.\\.\\. )',
+		isRegexp: true,
+		expected: 'first\nsecond'
+	},
+	{
+		description: 'regexp prompt containing a capture group, keep prompt',
+		text: 'In [12]: print(1)\n1',
+		prompt: 'In \\[([0-9]+)\\]: ',
+		isRegexp: true,
+		removePrompts: false,
+		expected: 'In [12]: print(1)'
+	},
+	{
 	/* The following is included to demonstrate an example of a false positive regex test.
 	As noted in https://github.com/executablebooks/sphinx-copybutton/issues/86,
 	JS RegEx in some cases "fixes" incorrect regexes rather than failing on them.

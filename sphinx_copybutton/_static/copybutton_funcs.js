@@ -46,7 +46,8 @@ export function formatCopyText(textContent, copybuttonPromptText, isRegexp = fal
             promptFound = regexp.test(line)
             lineGotPrompt.push(promptFound)
             if (removePrompts && promptFound) {
-                outputLines.push(match[2])
+                // The prompt may contain capturing groups of its own.
+                outputLines.push(match[match.length - 1])
             } else {
                 outputLines.push(line)
             }
